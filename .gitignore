@@ -2,3 +2,5 @@
 *.o
 college
 .DS_Store
+*main/.env
+*logs.txt
