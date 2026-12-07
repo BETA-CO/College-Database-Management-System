@@ -1,0 +1,5 @@
+---
+triple:          'arm64-apple-darwin'
+binary-path:     '/Users/aryankokane/Documents/College-DBMS/College-Database-Management-System/main/employee'
+relocations:     []
+...
