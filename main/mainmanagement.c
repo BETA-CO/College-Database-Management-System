@@ -533,8 +533,11 @@ int logincheck()
         authenticated = login();
     }
 
-    mysql_close(conn);
-    conn = NULL;
+    if (!authenticated)
+    {
+        mysql_close(conn);
+        conn = NULL;
+    }
 
     return authenticated ? 0 : 1;
 }
