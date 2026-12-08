@@ -2,7 +2,7 @@
 
 ### Base Structure
 
-**Day:** Sunday, 06/12/2026  
+**Day 1:** Sunday, 06/12/2026  
 **Developer:** Rohit Ganji
 
 - Developed the base code structure of the College Management System.
@@ -12,7 +12,7 @@
 
 ### Database Structure
 
-**Day:** Monday, 07/12/2026  
+**Day 2:** Monday, 07/12/2026  
 **Developer:** Apeksha Darole
 
 - Completed the MySQL Database Strctures.
@@ -21,7 +21,7 @@
 
 ### Employee CRUD Functions
 
-**Day:** Tuesday, 08/12/2026  
+**Day 3:** Tuesday, 08/12/2026  
 **Developer:** Dev Shrivastav & Rohit Ganji
 
 - Created the Basic CRUD Functions for Employee Management. 
