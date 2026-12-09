@@ -1,10 +1,28 @@
 # College Management System
 
-**Day:** Sunday, 06/12/2026  
-**Developer:** Rohit
+### Base Structure
 
-### Work Completed
+**Day 1:** Sunday, 06/12/2026  
+**Developer:** Rohit Ganji
+
 - Developed the base code structure of the College Management System.
 - Implemented the main management structure.
 - Created the login interface with Admin Credentials for secure administrative access continuing to Main Interface CRUD Panel.
 - Added Automatic Terminal Clear Control for clean CLI Interface using system("cls")//helps to clear the terminal.
+
+### Database Structure
+
+**Day 2:** Monday, 07/12/2026  
+**Developer:** Apeksha Darole
+
+- Completed the MySQL Database Strctures.
+- Made different fields for each table.
+- Made use of MySQL Concepets like Foreign Key.
+
+### Employee CRUD Functions
+
+**Day 3:** Tuesday, 08/12/2026  
+**Developer:** Dev Shrivastav & Rohit Ganji
+
+- Created the Basic CRUD Functions for Employee Management. 
+- Resolved the Errors and cleaned up the code.
