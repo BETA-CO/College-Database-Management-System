@@ -13,18 +13,20 @@ extern void writeLog(char message[]);
 struct Course
 {
     int course_id;
-    char course_name[100];
-    char department[100];
-    int dept_id;
-    int credits;
-    char course_type[50];
+    char course_name[101];
+    char course_code[21];
+    char department[101];
+    char duration[31];
+    char course_type[51];
+    double course_fees;
+    char description[256];
 };
 
 
 void addCourse()
 {
     MYSQL_STMT *stmt;
-    MYSQL_BIND param[5];
+    MYSQL_BIND param[7];
 
     struct Course course;
 
@@ -33,34 +35,37 @@ void addCourse()
     printf("Course Name: ");
     readLine(course.course_name, sizeof(course.course_name));
 
+    printf("Course Code: ");
+    readLine(course.course_code, sizeof(course.course_code));
+
     printf("Department: ");
     readLine(course.department, sizeof(course.department));
 
-    printf("Department ID: ");
-    if (scanf("%d", &course.dept_id) != 1)
-    {
-        printf("Invalid Department ID!\n");
-        clearInput();
-        return;
-    }
-    clearInput();
-
-    printf("Credits: ");
-    if (scanf("%d", &course.credits) != 1)
-    {
-        printf("Invalid Credits!\n");
-        clearInput();
-        return;
-    }
-    clearInput();
+    printf("Duration: ");
+    readLine(course.duration, sizeof(course.duration));
 
     printf("Course Type: ");
     readLine(course.course_type, sizeof(course.course_type));
 
-    if (strlen(course.course_name) == 0 || strlen(course.course_name) > 99 ||
-        strlen(course.department) > 99 ||
-        strlen(course.course_type) > 49 ||
-        course.dept_id <= 0 || course.credits <= 0)
+    printf("Course Fees: ");
+    if (scanf("%lf", &course.course_fees) != 1)
+    {
+        printf("Invalid Course Fees!\n");
+        clearInput();
+        return;
+    }
+    clearInput();
+
+    printf("Description: ");
+    readLine(course.description, sizeof(course.description));
+
+    if (strlen(course.course_name) == 0 || strlen(course.course_name) > 100 ||
+        strlen(course.course_code) == 0 || strlen(course.course_code) > 20 ||
+        strlen(course.department) > 100 ||
+        strlen(course.duration) > 30 ||
+        strlen(course.course_type) > 50 ||
+        course.course_fees < 0 ||
+        strlen(course.description) > 255)
     {
         printf("\nInvalid Course Details!\n");
         return;
@@ -76,8 +81,8 @@ void addCourse()
 
     const char *query =
         "INSERT INTO Course "
-        "(course_name, department, dept_id, credits, course_type) "
-        "VALUES (?, ?, ?, ?, ?)";
+        "(course_name, course_code, department, duration, course_type, course_fees, description) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
     if (mysql_stmt_prepare(stmt, query, strlen(query)))
     {
@@ -93,18 +98,27 @@ void addCourse()
     param[0].buffer_length = strlen(course.course_name);
 
     param[1].buffer_type = MYSQL_TYPE_STRING;
-    param[1].buffer = course.department;
-    param[1].buffer_length = strlen(course.department);
+    param[1].buffer = course.course_code;
+    param[1].buffer_length = strlen(course.course_code);
 
-    param[2].buffer_type = MYSQL_TYPE_LONG;
-    param[2].buffer = &course.dept_id;
+    param[2].buffer_type = MYSQL_TYPE_STRING;
+    param[2].buffer = course.department;
+    param[2].buffer_length = strlen(course.department);
 
-    param[3].buffer_type = MYSQL_TYPE_LONG;
-    param[3].buffer = &course.credits;
+    param[3].buffer_type = MYSQL_TYPE_STRING;
+    param[3].buffer = course.duration;
+    param[3].buffer_length = strlen(course.duration);
 
     param[4].buffer_type = MYSQL_TYPE_STRING;
     param[4].buffer = course.course_type;
     param[4].buffer_length = strlen(course.course_type);
+
+    param[5].buffer_type = MYSQL_TYPE_DOUBLE;
+    param[5].buffer = &course.course_fees;
+
+    param[6].buffer_type = MYSQL_TYPE_STRING;
+    param[6].buffer = course.description;
+    param[6].buffer_length = strlen(course.description);
 
     if (mysql_stmt_bind_param(stmt, param))
     {
@@ -137,10 +151,12 @@ void displayCourse(MYSQL_ROW row)
 
     printf("Course ID: %s\n", row[0] ? row[0] : "NULL");
     printf("Course Name: %s\n", row[1] ? row[1] : "NULL");
-    printf("Department: %s\n", row[2] ? row[2] : "NULL");
-    printf("Department ID: %s\n", row[3] ? row[3] : "NULL");
-    printf("Credits: %s\n", row[4] ? row[4] : "NULL");
+    printf("Course Code: %s\n", row[2] ? row[2] : "NULL");
+    printf("Department: %s\n", row[3] ? row[3] : "NULL");
+    printf("Duration: %s\n", row[4] ? row[4] : "NULL");
     printf("Course Type: %s\n", row[5] ? row[5] : "NULL");
+    printf("Course Fees: %s\n", row[6] ? row[6] : "NULL");
+    printf("Description: %s\n", row[7] ? row[7] : "NULL");
 
     printf("====================================\n");
 }
@@ -154,8 +170,8 @@ void viewAllCourses()
     printf("\n========== ALL COURSES ==========\n");
 
     if (mysql_query(conn,
-                    "SELECT course_id, course_name, department, dept_id, "
-                    "credits, course_type FROM Course"))
+                    "SELECT course_id, course_name, course_code, department, "
+                    "duration, course_type, course_fees, description FROM Course"))
     {
         printf("Database Error: %s\n", mysql_error(conn));
         return;
@@ -191,8 +207,8 @@ void updateCourseByID()
     MYSQL_BIND param[2];
 
     int id, choice;
-    int intValue;
-    char stringValue[128];
+    double doubleValue;
+    char stringValue[256];
 
     printf("\n========== UPDATE COURSE ==========\n");
 
@@ -211,10 +227,12 @@ void updateCourseByID()
         printf("\n========== UPDATE OPTIONS ==========\n");
 
         printf("1. Course Name\n");
-        printf("2. Department\n");
-        printf("3. Department ID\n");
-        printf("4. Credits\n");
+        printf("2. Course Code\n");
+        printf("3. Department\n");
+        printf("4. Duration\n");
         printf("5. Course Type\n");
+        printf("6. Course Fees\n");
+        printf("7. Description\n");
         printf("0. Back to Course Menu\n");
 
         printf("\nEnter Choice: ");
@@ -243,7 +261,7 @@ void updateCourseByID()
             printf("Enter New Course Name: ");
             readLine(stringValue, sizeof(stringValue));
 
-            if (strlen(stringValue) == 0 || strlen(stringValue) > 99)
+            if (strlen(stringValue) == 0 || strlen(stringValue) > 100)
             {
                 printf("Invalid Course Name!\n");
                 continue;
@@ -253,10 +271,23 @@ void updateCourseByID()
             break;
 
         case 2:
+            printf("Enter New Course Code: ");
+            readLine(stringValue, sizeof(stringValue));
+
+            if (strlen(stringValue) == 0 || strlen(stringValue) > 20)
+            {
+                printf("Invalid Course Code!\n");
+                continue;
+            }
+
+            query = "UPDATE Course SET course_code = ? WHERE course_id = ?";
+            break;
+
+        case 3:
             printf("Enter New Department: ");
             readLine(stringValue, sizeof(stringValue));
 
-            if (strlen(stringValue) > 99)
+            if (strlen(stringValue) > 100)
             {
                 printf("Department Name Too Long!\n");
                 continue;
@@ -265,45 +296,57 @@ void updateCourseByID()
             query = "UPDATE Course SET department = ? WHERE course_id = ?";
             break;
 
-        case 3:
-            printf("Enter New Department ID: ");
-
-            if (scanf("%d", &intValue) != 1 || intValue <= 0)
-            {
-                printf("Invalid Department ID!\n");
-                clearInput();
-                continue;
-            }
-            clearInput();
-
-            query = "UPDATE Course SET dept_id = ? WHERE course_id = ?";
-            break;
-
         case 4:
-            printf("Enter New Credits: ");
+            printf("Enter New Duration: ");
+            readLine(stringValue, sizeof(stringValue));
 
-            if (scanf("%d", &intValue) != 1 || intValue <= 0)
+            if (strlen(stringValue) > 30)
             {
-                printf("Invalid Credits!\n");
-                clearInput();
+                printf("Duration Too Long!\n");
                 continue;
             }
-            clearInput();
 
-            query = "UPDATE Course SET credits = ? WHERE course_id = ?";
+            query = "UPDATE Course SET duration = ? WHERE course_id = ?";
             break;
 
         case 5:
             printf("Enter New Course Type: ");
             readLine(stringValue, sizeof(stringValue));
 
-            if (strlen(stringValue) > 49)
+            if (strlen(stringValue) > 50)
             {
                 printf("Course Type Too Long!\n");
                 continue;
             }
 
             query = "UPDATE Course SET course_type = ? WHERE course_id = ?";
+            break;
+
+        case 6:
+            printf("Enter New Course Fees: ");
+
+            if (scanf("%lf", &doubleValue) != 1 || doubleValue < 0)
+            {
+                printf("Invalid Course Fees!\n");
+                clearInput();
+                continue;
+            }
+            clearInput();
+
+            query = "UPDATE Course SET course_fees = ? WHERE course_id = ?";
+            break;
+
+        case 7:
+            printf("Enter New Description: ");
+            readLine(stringValue, sizeof(stringValue));
+
+            if (strlen(stringValue) > 255)
+            {
+                printf("Description Too Long!\n");
+                continue;
+            }
+
+            query = "UPDATE Course SET description = ? WHERE course_id = ?";
             break;
 
         default:
@@ -328,10 +371,10 @@ void updateCourseByID()
 
         memset(param, 0, sizeof(param));
 
-        if (choice == 3 || choice == 4)
+        if (choice == 6)
         {
-            param[0].buffer_type = MYSQL_TYPE_LONG;
-            param[0].buffer = &intValue;
+            param[0].buffer_type = MYSQL_TYPE_DOUBLE;
+            param[0].buffer = &doubleValue;
         }
         else
         {
@@ -442,7 +485,7 @@ void courseMenu()
         printf("2. View All Courses\n");
         printf("3. Update Course by ID\n");
         printf("4. Delete Course by ID\n");
-        printf("5. Back to Main Menu\n");
+        printf("0. Back to Main Menu\n");
 
         printf("================================\n");
         printf("Enter Your Choice: ");
@@ -475,7 +518,7 @@ void courseMenu()
             deleteCourseByID();
             break;
 
-        case 5:
+        case 0:
             printf("\nReturning to Main Menu...\n");
             break;
 
@@ -484,5 +527,5 @@ void courseMenu()
             break;
         }
 
-    } while (choice != 5);
+    } while (choice != 0);
 }
