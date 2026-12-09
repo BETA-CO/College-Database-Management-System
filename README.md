@@ -26,3 +26,11 @@
 
 - Created the Basic CRUD Functions for Employee Management. 
 - Resolved the Errors and cleaned up the code.
+
+### Changes Made in Database Structure
+
+**Day 4:** Wednesday, 09/12/2026  
+**Developer:** Apeksha Darole
+
+- Added a New Department Table for Storing the Department Details.
+- Added Course Information in the Course Table for Better Understanding.
