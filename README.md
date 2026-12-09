@@ -34,3 +34,12 @@
 
 - Added a New Department Table for Storing the Department Details.
 - Added Course Information in the Course Table for Better Understanding.
+
+### Course CRUD Functions
+
+**Day 4:** Wednesday, 09/12/2026  
+**Developer:** Kimaya.K
+
+- Completed the Basic CRUD Functions for Course Management.
+- Resolved the View Course option having the problem of not able to grab all the data. 
+- Resolved the Delete Course option having the problem of not able to delete due foreign id isseue.
