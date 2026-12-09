@@ -407,12 +407,55 @@ void updateCourseByID()
 }
 
 
-void deleteCourseByID()
+static int executeCourseIdStmt(const char *query, int id, unsigned int *errCode,
+                               unsigned long long *affectedRows, int suppressFkMsg)
 {
-    MYSQL_STMT *stmt;
+    MYSQL_STMT *stmt = mysql_stmt_init(conn);
     MYSQL_BIND param[1];
 
+    if (stmt == NULL)
+    {
+        printf("Statement Initialization Failed!\n");
+        return 0;
+    }
+
+    if (mysql_stmt_prepare(stmt, query, strlen(query)))
+    {
+        printf("Query Error: %s\n", mysql_stmt_error(stmt));
+        mysql_stmt_close(stmt);
+        return 0;
+    }
+
+    memset(param, 0, sizeof(param));
+    param[0].buffer_type = MYSQL_TYPE_LONG;
+    param[0].buffer = &id;
+
+    if (mysql_stmt_bind_param(stmt, param) || mysql_stmt_execute(stmt))
+    {
+        unsigned int err = mysql_stmt_errno(stmt);
+        if (errCode)
+            *errCode = err;
+
+        if (!suppressFkMsg || (err != 1451 && err != 1217))
+            printf("Database Error: %s\n", mysql_stmt_error(stmt));
+
+        mysql_stmt_close(stmt);
+        return 0;
+    }
+
+    if (affectedRows)
+        *affectedRows = (unsigned long long)mysql_stmt_affected_rows(stmt);
+
+    mysql_stmt_close(stmt);
+    return 1;
+}
+
+
+void deleteCourseByID()
+{
     int id;
+    unsigned int errCode = 0;
+    unsigned long long affectedRows = 0;
 
     printf("\n========== DELETE COURSE ==========\n");
 
@@ -426,32 +469,40 @@ void deleteCourseByID()
     }
     clearInput();
 
-    stmt = mysql_stmt_init(conn);
+    const char *deleteQuery = "DELETE FROM Course WHERE course_id = ?";
 
-    if (stmt == NULL)
-        return;
-
-    const char *query =
-        "DELETE FROM Course WHERE course_id = ?";
-
-    if (mysql_stmt_prepare(stmt, query, strlen(query)))
+    if (!executeCourseIdStmt(deleteQuery, id, &errCode, &affectedRows, 1))
     {
-        printf("Query Error: %s\n", mysql_stmt_error(stmt));
-        mysql_stmt_close(stmt);
-        return;
+        if (errCode != 1451 && errCode != 1217)
+            return;
+
+        int confirm = 0;
+        printf("\nCannot delete course: one or more students are enrolled in this course.\n");
+        printf("Unassign those students (set course_id = NULL) and delete anyway? (1 = Yes, 0 = Cancel): ");
+
+        if (scanf("%d", &confirm) != 1)
+        {
+            clearInput();
+            printf("\nCourse deletion cancelled.\n");
+            return;
+        }
+        clearInput();
+
+        if (confirm != 1)
+        {
+            printf("\nCourse deletion cancelled.\n");
+            return;
+        }
+
+        if (!executeCourseIdStmt("UPDATE Student SET course_id = NULL WHERE course_id = ?",
+                                 id, NULL, NULL, 0))
+            return;
+
+        if (!executeCourseIdStmt(deleteQuery, id, NULL, &affectedRows, 0))
+            return;
     }
 
-    memset(param, 0, sizeof(param));
-
-    param[0].buffer_type = MYSQL_TYPE_LONG;
-    param[0].buffer = &id;
-
-    if (mysql_stmt_bind_param(stmt, param) ||
-        mysql_stmt_execute(stmt))
-    {
-        printf("Deletion Error: %s\n", mysql_stmt_error(stmt));
-    }
-    else if (mysql_stmt_affected_rows(stmt) > 0)
+    if (affectedRows > 0)
     {
         printf("\nCourse Deleted Successfully!\n");
         writeLog("Course Deleted Successfully!");
@@ -460,8 +511,6 @@ void deleteCourseByID()
     {
         printf("\nCourse Not Found!\n");
     }
-
-    mysql_stmt_close(stmt);
 }
 
 
