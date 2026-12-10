@@ -27,10 +27,10 @@ int main()
             switch (choice)
             {
             case 1:
-                // employeeMenu();
+                employeeMenu();
                 break;
             case 2:
-                // courseMenu();
+                courseMenu();
                 break;
             case 3:
                 // studentMenu();

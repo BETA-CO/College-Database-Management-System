@@ -1,4 +1,3 @@
-//Employee
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -126,6 +125,17 @@ void addEmployee()
     printf("Name: ");
     readLine(emp.name, sizeof(emp.name));
 
+
+    printf("Department ID: ");
+    if (scanf("%d", &emp.dept_id) != 1)
+    {
+        printf("Invalid Department ID!\n");
+        clearInput();
+        return;
+    }
+    clearInput();
+
+
     printf("Address: ");
     readLine(emp.address, sizeof(emp.address));
 
@@ -153,6 +163,7 @@ void addEmployee()
         printf("\nInvalid Employee Details!\n");
         return;
     }
+
 
     emp.dept_id = selectDepartmentID();
 
@@ -251,6 +262,7 @@ void displayEmployee(MYSQL_ROW row)
     printf("Employee ID: %s\n", row[0] ? row[0] : "NULL");
     printf("Name: %s\n", row[1] ? row[1] : "NULL");
     printf("Department Name: %s\n", row[2] ? row[2] : "NULL");
+    printf("Department ID: %s\n", row[2] ? row[2] : "NULL");
     printf("Address: %s\n", row[3] ? row[3] : "NULL");
     printf("Age: %s\n", row[4] ? row[4] : "NULL");
     printf("Phone Number: %s\n", row[5] ? row[5] : "NULL");
@@ -275,6 +287,9 @@ void displayAllEmployees()
                     "e.phonenumber, e.email "
                     "FROM Employee e "
                     "LEFT JOIN Department d ON e.dept_id = d.dept_id"))
+                    "SELECT emp_id, name, dept_id, address, age, "
+                    "phonenumber, email FROM Employee"))
+
     {
         printf("Database Error: %s\n", mysql_error(conn));
         return;
@@ -389,6 +404,11 @@ void searchEmployeeByID()
                  "FROM Employee e "
                  "LEFT JOIN Department d ON e.dept_id = d.dept_id "
                  "WHERE e.emp_id = %d",
+        char queryString[150];
+
+        snprintf(queryString, sizeof(queryString),
+                 "SELECT emp_id, name, dept_id, address, age, "
+                 "phonenumber, email FROM Employee WHERE emp_id = %d",
                  id);
 
         if (mysql_query(conn, queryString))
@@ -558,6 +578,15 @@ void updateEmployeeByID()
             {
                 continue;
             }
+            printf("Enter New Department ID: ");
+
+            if (scanf("%d", &intValue) != 1 || intValue <= 0)
+            {
+                printf("Invalid Department ID!\n");
+                clearInput();
+                continue;
+            }
+            clearInput();
 
             query = "UPDATE Employee SET dept_id = ? WHERE emp_id = ?";
             break;
@@ -744,4 +773,8 @@ void employeeMenu()
         }
 
     } while (choice != 0);
+
 }
+
+}
+
