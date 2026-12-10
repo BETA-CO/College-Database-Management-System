@@ -33,7 +33,7 @@ int main()
                 courseMenu();
                 break;
             case 3:
-                // studentMenu();
+                studentMenu();
                 break;
             case 0:
                 mysql_close(conn);
