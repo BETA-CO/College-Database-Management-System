@@ -36,7 +36,7 @@ int selectDepartmentID()
     int found;
 
     if (mysql_query(conn,
-        "SELECT dept_id, dept_name FROM Department ORDER BY dept_id"))
+                    "SELECT dept_id, dept_name FROM Department ORDER BY dept_id"))
     {
         printf("Database Error: %s\n", mysql_error(conn));
         return -1;
@@ -125,7 +125,6 @@ void addEmployee()
     printf("Name: ");
     readLine(emp.name, sizeof(emp.name));
 
-
     printf("Department ID: ");
     if (scanf("%d", &emp.dept_id) != 1)
     {
@@ -134,7 +133,6 @@ void addEmployee()
         return;
     }
     clearInput();
-
 
     printf("Address: ");
     readLine(emp.address, sizeof(emp.address));
@@ -163,7 +161,6 @@ void addEmployee()
         printf("\nInvalid Employee Details!\n");
         return;
     }
-
 
     emp.dept_id = selectDepartmentID();
 
@@ -290,10 +287,10 @@ void displayAllEmployees()
                     "SELECT emp_id, name, dept_id, address, age, "
                     "phonenumber, email FROM Employee"))
 
-    {
-        printf("Database Error: %s\n", mysql_error(conn));
-        return;
-    }
+                    {
+                        printf("Database Error: %s\n", mysql_error(conn));
+                        return;
+                    }
 
     result = mysql_store_result(conn);
 
@@ -773,8 +770,4 @@ void employeeMenu()
         }
 
     } while (choice != 0);
-
 }
-
-}
-
