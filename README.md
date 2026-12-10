@@ -19,6 +19,14 @@
 - Made different fields for each table.
 - Made use of MySQL Concepets like Foreign Key.
 
+### Student CRUD Functions
+
+**Day 3:** Tuesday, 08/12/2026  
+**Developer:** Ishika Patel
+
+- Created the Basic CRUD Functions for Student Management. 
+- Following the Code Changed Some Logic in Employee Functions
+
 ### Employee CRUD Functions
 
 **Day 3:** Tuesday, 08/12/2026  
