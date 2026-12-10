@@ -25,6 +25,91 @@ struct Employee
 };
 
 // ==========================================
+// SELECT DEPARTMENT ID FROM MENU
+// ==========================================
+
+int selectDepartmentID()
+{
+    MYSQL_RES *result;
+    MYSQL_ROW row;
+    int deptID;
+    int found;
+
+    if (mysql_query(conn,
+        "SELECT dept_id, dept_name FROM Department ORDER BY dept_id"))
+    {
+        printf("Database Error: %s\n", mysql_error(conn));
+        return -1;
+    }
+
+    result = mysql_store_result(conn);
+
+    if (result == NULL)
+    {
+        printf("Unable to retrieve departments!\n");
+        return -1;
+    }
+
+    if (mysql_num_rows(result) == 0)
+    {
+        printf("No Departments Available!\n");
+        mysql_free_result(result);
+        return -1;
+    }
+
+    printf("\n========== AVAILABLE DEPARTMENTS ==========\n");
+
+    while ((row = mysql_fetch_row(result)))
+    {
+        printf("%s. %s\n",
+               row[0] ? row[0] : "?",
+               row[1] ? row[1] : "Unknown");
+    }
+
+    printf("===========================================\n");
+
+    while (1)
+    {
+        printf("Enter Department ID (0 to Cancel): ");
+
+        if (scanf("%d", &deptID) != 1)
+        {
+            printf("Invalid Input!\n");
+            clearInput();
+            continue;
+        }
+
+        clearInput();
+
+        if (deptID == 0)
+        {
+            mysql_free_result(result);
+            return 0;
+        }
+
+        mysql_data_seek(result, 0);
+        found = 0;
+
+        while ((row = mysql_fetch_row(result)))
+        {
+            if (row[0] != NULL && atoi(row[0]) == deptID)
+            {
+                found = 1;
+                break;
+            }
+        }
+
+        if (found)
+        {
+            mysql_free_result(result);
+            return deptID;
+        }
+
+        printf("Invalid Department ID! Please choose from the list above.\n");
+    }
+}
+
+// ==========================================
 // ADD EMPLOYEE
 // ==========================================
 
@@ -40,6 +125,7 @@ void addEmployee()
     printf("Name: ");
     readLine(emp.name, sizeof(emp.name));
 
+
     printf("Department ID: ");
     if (scanf("%d", &emp.dept_id) != 1)
     {
@@ -48,6 +134,7 @@ void addEmployee()
         return;
     }
     clearInput();
+
 
     printf("Address: ");
     readLine(emp.address, sizeof(emp.address));
@@ -74,6 +161,19 @@ void addEmployee()
         emp.age <= 0)
     {
         printf("\nInvalid Employee Details!\n");
+        return;
+    }
+
+
+    emp.dept_id = selectDepartmentID();
+
+    if (emp.dept_id == 0)
+    {
+        printf("Employee Addition Cancelled.\n");
+        return;
+    }
+    else if (emp.dept_id < 0)
+    {
         return;
     }
 
@@ -161,6 +261,7 @@ void displayEmployee(MYSQL_ROW row)
 
     printf("Employee ID: %s\n", row[0] ? row[0] : "NULL");
     printf("Name: %s\n", row[1] ? row[1] : "NULL");
+    printf("Department Name: %s\n", row[2] ? row[2] : "NULL");
     printf("Department ID: %s\n", row[2] ? row[2] : "NULL");
     printf("Address: %s\n", row[3] ? row[3] : "NULL");
     printf("Age: %s\n", row[4] ? row[4] : "NULL");
@@ -182,8 +283,13 @@ void displayAllEmployees()
     printf("\n========== ALL EMPLOYEES ==========\n");
 
     if (mysql_query(conn,
+                    "SELECT e.emp_id, e.name, d.dept_name, e.address, e.age, "
+                    "e.phonenumber, e.email "
+                    "FROM Employee e "
+                    "LEFT JOIN Department d ON e.dept_id = d.dept_id"))
                     "SELECT emp_id, name, dept_id, address, age, "
                     "phonenumber, email FROM Employee"))
+
     {
         printf("Database Error: %s\n", mysql_error(conn));
         return;
@@ -290,6 +396,14 @@ void searchEmployeeByID()
         mysql_free_result(result);
         mysql_stmt_close(stmt);
 
+        char queryString[256];
+
+        snprintf(queryString, sizeof(queryString),
+                 "SELECT e.emp_id, e.name, d.dept_name, e.address, e.age, "
+                 "e.phonenumber, e.email "
+                 "FROM Employee e "
+                 "LEFT JOIN Department d ON e.dept_id = d.dept_id "
+                 "WHERE e.emp_id = %d",
         char queryString[150];
 
         snprintf(queryString, sizeof(queryString),
@@ -458,6 +572,12 @@ void updateEmployeeByID()
             break;
 
         case 2:
+            intValue = selectDepartmentID();
+
+            if (intValue <= 0)
+            {
+                continue;
+            }
             printf("Enter New Department ID: ");
 
             if (scanf("%d", &intValue) != 1 || intValue <= 0)
@@ -653,4 +773,8 @@ void employeeMenu()
         }
 
     } while (choice != 0);
+
 }
+
+}
+
