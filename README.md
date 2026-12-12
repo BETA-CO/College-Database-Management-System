@@ -49,5 +49,13 @@
 **Developer:** Kimaya.K
 
 - Completed the Basic CRUD Functions for Course Management.
-- Resolved the View Course option having the problem of not able to grab all the data. 
-- Resolved the Delete Course option having the problem of not able to delete due foreign id isseue.
+- Resolved the View Course Option Having the Problem of not able to grab all the Data. 
+- Resolved the Delete Course Option Having the Problem of not able to Delete due Foreign Id Issue.
+
+### Write Logs Update
+
+**Day 5:** Saturday. 12/12/2026
+**Developer:** Rohit Ganji
+
+- Added WriteLog Functions Where it was Missing and Made Some changes the way it should Work.
+- Final Test Completed for Every Functions and Declared the Project as Completed. 
