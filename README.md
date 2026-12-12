@@ -54,7 +54,7 @@
 
 ### Write Logs Update
 
-**Day 5:** Saturday. 12/12/2026
+**Day 5:** Saturday, 12/12/2026  
 **Developer:** Rohit Ganji
 
 - Added WriteLog Functions Where it was Missing and Made Some changes the way it should Work.
