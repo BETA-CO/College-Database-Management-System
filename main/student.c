@@ -1,12 +1,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
 #include <mysql.h>
 
 // Existing database connection from main.c
 extern MYSQL *conn;
-
+char message[150];
 // Existing utility functions from main.c
 extern void clearInput();
 extern void readLine(char str[], int size);
@@ -23,7 +22,6 @@ struct Student
     char email[257];
     int course_id;
 };
-
 
 // ==========================================
 // ADD STUDENT
@@ -145,12 +143,12 @@ void addStudent()
         printf("Generated Student ID: %lu\n",
                (unsigned long)mysql_stmt_insert_id(stmt));
 
-        writeLog("New Student Added Successfully!");
+        sprintf(message, "New Student Added Successfully By User %s!", currentUser);
+        writeLog(message);
     }
 
     mysql_stmt_close(stmt);
 }
-
 
 // ==========================================
 // DISPLAY SINGLE STUDENT
@@ -171,7 +169,6 @@ void displayStudent(MYSQL_ROW row)
     printf("======================================\n");
 }
 
-
 // ==========================================
 // DISPLAY ALL STUDENTS
 // ==========================================
@@ -184,8 +181,8 @@ void displayAllStudents()
     printf("\n========== ALL STUDENTS ==========\n");
 
     if (mysql_query(conn,
-        "SELECT student_id, name, gender, address, "
-        "phonenumber, email, course_id FROM Student"))
+                    "SELECT student_id, name, gender, address, "
+                    "phonenumber, email, course_id FROM Student"))
     {
         printf("Database Error: %s\n", mysql_error(conn));
         return;
@@ -214,7 +211,6 @@ void displayAllStudents()
     mysql_free_result(result);
 }
 
-
 // ==========================================
 // SEARCH STUDENT BY ID
 // ==========================================
@@ -241,9 +237,10 @@ void searchStudentByID()
     clearInput();
 
     snprintf(query, sizeof(query),
-        "SELECT student_id, name, gender, address, "
-        "phonenumber, email, course_id "
-        "FROM Student WHERE student_id = %d", id);
+             "SELECT student_id, name, gender, address, "
+             "phonenumber, email, course_id "
+             "FROM Student WHERE student_id = %d",
+             id);
 
     if (mysql_query(conn, query))
     {
@@ -272,7 +269,6 @@ void searchStudentByID()
 
     mysql_free_result(result);
 }
-
 
 // ==========================================
 // DELETE STUDENT BY ID
@@ -329,7 +325,8 @@ void deleteStudentByID()
     else if (mysql_stmt_affected_rows(stmt) > 0)
     {
         printf("\nStudent Deleted Successfully!\n");
-        writeLog("Student Deleted Successfully!");
+        sprintf(message, "Student Deleted Successfully By User %s", currentUser);
+        writeLog(message);
     }
     else
     {
@@ -338,7 +335,6 @@ void deleteStudentByID()
 
     mysql_stmt_close(stmt);
 }
-
 
 // ==========================================
 // UPDATE STUDENT BY ID
@@ -402,91 +398,91 @@ void updateStudentByID()
 
         switch (choice)
         {
-            case 1:
-                printf("Enter New Name: ");
-                readLine(stringValue, sizeof(stringValue));
+        case 1:
+            printf("Enter New Name: ");
+            readLine(stringValue, sizeof(stringValue));
 
-                if (strlen(stringValue) == 0 ||
-                    strlen(stringValue) > 50)
-                {
-                    printf("Invalid Name!\n");
-                    continue;
-                }
-
-                query = "UPDATE Student SET name = ? WHERE student_id = ?";
-                break;
-
-            case 2:
-                printf("Enter New Gender: ");
-                readLine(stringValue, sizeof(stringValue));
-
-                if (strlen(stringValue) > 10)
-                {
-                    printf("Invalid Gender!\n");
-                    continue;
-                }
-
-                query = "UPDATE Student SET gender = ? WHERE student_id = ?";
-                break;
-
-            case 3:
-                printf("Enter New Address: ");
-                readLine(stringValue, sizeof(stringValue));
-
-                if (strlen(stringValue) > 100)
-                {
-                    printf("Address Too Long!\n");
-                    continue;
-                }
-
-                query = "UPDATE Student SET address = ? WHERE student_id = ?";
-                break;
-
-            case 4:
-                printf("Enter New Phone Number: ");
-                readLine(stringValue, sizeof(stringValue));
-
-                if (strlen(stringValue) > 15)
-                {
-                    printf("Phone Number Too Long!\n");
-                    continue;
-                }
-
-                query = "UPDATE Student SET phonenumber = ? WHERE student_id = ?";
-                break;
-
-            case 5:
-                printf("Enter New Email: ");
-                readLine(stringValue, sizeof(stringValue));
-
-                if (strlen(stringValue) > 256)
-                {
-                    printf("Email Too Long!\n");
-                    continue;
-                }
-
-                query = "UPDATE Student SET email = ? WHERE student_id = ?";
-                break;
-
-            case 6:
-                printf("Enter New Course ID: ");
-
-                if (scanf("%d", &intValue) != 1 ||
-                    intValue <= 0)
-                {
-                    printf("Invalid Course ID!\n");
-                    clearInput();
-                    continue;
-                }
-
-                clearInput();
-
-                query = "UPDATE Student SET course_id = ? WHERE student_id = ?";
-                break;
-
-            default:
-                printf("Invalid Choice!\n");
+            if (strlen(stringValue) == 0 ||
+                strlen(stringValue) > 50)
+            {
+                printf("Invalid Name!\n");
                 continue;
+            }
+
+            query = "UPDATE Student SET name = ? WHERE student_id = ?";
+            break;
+
+        case 2:
+            printf("Enter New Gender: ");
+            readLine(stringValue, sizeof(stringValue));
+
+            if (strlen(stringValue) > 10)
+            {
+                printf("Invalid Gender!\n");
+                continue;
+            }
+
+            query = "UPDATE Student SET gender = ? WHERE student_id = ?";
+            break;
+
+        case 3:
+            printf("Enter New Address: ");
+            readLine(stringValue, sizeof(stringValue));
+
+            if (strlen(stringValue) > 100)
+            {
+                printf("Address Too Long!\n");
+                continue;
+            }
+
+            query = "UPDATE Student SET address = ? WHERE student_id = ?";
+            break;
+
+        case 4:
+            printf("Enter New Phone Number: ");
+            readLine(stringValue, sizeof(stringValue));
+
+            if (strlen(stringValue) > 15)
+            {
+                printf("Phone Number Too Long!\n");
+                continue;
+            }
+
+            query = "UPDATE Student SET phonenumber = ? WHERE student_id = ?";
+            break;
+
+        case 5:
+            printf("Enter New Email: ");
+            readLine(stringValue, sizeof(stringValue));
+
+            if (strlen(stringValue) > 256)
+            {
+                printf("Email Too Long!\n");
+                continue;
+            }
+
+            query = "UPDATE Student SET email = ? WHERE student_id = ?";
+            break;
+
+        case 6:
+            printf("Enter New Course ID: ");
+
+            if (scanf("%d", &intValue) != 1 ||
+                intValue <= 0)
+            {
+                printf("Invalid Course ID!\n");
+                clearInput();
+                continue;
+            }
+
+            clearInput();
+
+            query = "UPDATE Student SET course_id = ? WHERE student_id = ?";
+            break;
+
+        default:
+            printf("Invalid Choice!\n");
+            continue;
         }
 
         stmt = mysql_stmt_init(conn);
@@ -529,7 +525,8 @@ void updateStudentByID()
         else if (mysql_stmt_affected_rows(stmt) > 0)
         {
             printf("\nStudent Updated Successfully!\n");
-            writeLog("Student Details Updated Successfully!");
+            sprintf(message, "Student Details Are Updated by %s", currentUser);
+            writeLog(message);
         }
         else
         {
@@ -540,7 +537,6 @@ void updateStudentByID()
 
     } while (choice != 0);
 }
-
 
 // ==========================================
 // STUDENT MENU
@@ -584,33 +580,33 @@ void studentMenu()
 
         switch (choice)
         {
-            case 1:
-                addStudent();
-                break;
+        case 1:
+            addStudent();
+            break;
 
-            case 2:
-                displayAllStudents();
-                break;
+        case 2:
+            displayAllStudents();
+            break;
 
-            case 3:
-                searchStudentByID();
-                break;
+        case 3:
+            searchStudentByID();
+            break;
 
-            case 4:
-                deleteStudentByID();
-                break;
+        case 4:
+            deleteStudentByID();
+            break;
 
-            case 5:
-                updateStudentByID();
-                break;
+        case 5:
+            updateStudentByID();
+            break;
 
-            case 0:
-                printf("\nReturning to Main Management System...\n");
-                break;
+        case 0:
+            printf("\nReturning to Main Management System...\n");
+            break;
 
-            default:
-                printf("\nInvalid Choice!\n");
-                break;
+        default:
+            printf("\nInvalid Choice!\n");
+            break;
         }
 
     } while (choice != 0);

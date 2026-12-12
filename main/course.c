@@ -1,11 +1,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
 #include <mysql.h>
 
 extern MYSQL *conn;
-
+char message[150];
 extern void clearInput();
 extern void readLine(char str[], int size);
 extern void writeLog(char message[]);
@@ -21,7 +20,6 @@ struct Course
     double course_fees;
     char description[256];
 };
-
 
 void addCourse()
 {
@@ -137,13 +135,12 @@ void addCourse()
         printf("\nCourse Added Successfully!\n");
         printf("Generated Course ID: %lu\n",
                (unsigned long)mysql_stmt_insert_id(stmt));
-
-        writeLog("New Course Added Successfully!");
+        sprintf(message, "New Course Added Successfully By User %s", currentUser);
+        writeLog(message);
     }
 
     mysql_stmt_close(stmt);
 }
-
 
 void displayCourse(MYSQL_ROW row)
 {
@@ -160,7 +157,6 @@ void displayCourse(MYSQL_ROW row)
 
     printf("====================================\n");
 }
-
 
 void viewAllCourses()
 {
@@ -199,7 +195,6 @@ void viewAllCourses()
 
     mysql_free_result(result);
 }
-
 
 void updateCourseByID()
 {
@@ -394,7 +389,8 @@ void updateCourseByID()
         else if (mysql_stmt_affected_rows(stmt) > 0)
         {
             printf("\nCourse Updated Successfully!\n");
-            writeLog("Course Details Updated Successfully!");
+            sprintf(message, "Course Details Update Successfully By User %s", currentUser);
+            writeLog(message);
         }
         else
         {
@@ -405,7 +401,6 @@ void updateCourseByID()
 
     } while (choice != 0);
 }
-
 
 static int executeCourseIdStmt(const char *query, int id, unsigned int *errCode,
                                unsigned long long *affectedRows, int suppressFkMsg)
@@ -449,7 +444,6 @@ static int executeCourseIdStmt(const char *query, int id, unsigned int *errCode,
     mysql_stmt_close(stmt);
     return 1;
 }
-
 
 void deleteCourseByID()
 {
@@ -505,14 +499,14 @@ void deleteCourseByID()
     if (affectedRows > 0)
     {
         printf("\nCourse Deleted Successfully!\n");
-        writeLog("Course Deleted Successfully!");
+        sprintf(message, "Course Deleted Successfully By User %s", currentUser);
+        writeLog(message);
     }
     else
     {
         printf("\nCourse Not Found!\n");
     }
 }
-
 
 void courseMenu()
 {

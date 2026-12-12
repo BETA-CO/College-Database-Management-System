@@ -11,6 +11,7 @@
 int main()
 {
     int choice;
+    char message[150];
 
     if (logincheck() == 0)
     {
@@ -38,6 +39,8 @@ int main()
             case 0:
                 mysql_close(conn);
                 printf("Exiting the Panel\n");
+                sprintf(message, "User '%s' logged out!", currentUser);
+                writeLog(message);
                 break;
             default:
                 printf("Invalid choice\n");

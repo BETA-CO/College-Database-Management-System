@@ -6,7 +6,7 @@
 
 // Existing database connection from main.c
 extern MYSQL *conn;
-
+char message[150];
 // Existing utility functions from main.c
 extern void clearInput();
 extern void readLine(char str[], int size);
@@ -232,8 +232,8 @@ void addEmployee()
         printf("\nEmployee Added Successfully!\n");
         printf("Generated Employee ID: %lu\n",
                (unsigned long)mysql_stmt_insert_id(stmt));
-
-        writeLog("New Employee Added Successfully!");
+        sprintf(message, "New Employee Added By User %s", currentUser);
+        writeLog(message);
     }
 
     mysql_stmt_close(stmt);
@@ -467,7 +467,8 @@ void deleteEmployeeByID()
     else if (mysql_stmt_affected_rows(stmt) > 0)
     {
         printf("\nEmployee Deleted Successfully!\n");
-        writeLog("Employee Deleted Successfully!");
+        sprintf(message, "Employee Deleted Successfully By User %s", currentUser);
+        writeLog(message);
     }
     else
     {
@@ -659,7 +660,8 @@ void updateEmployeeByID()
         else if (mysql_stmt_affected_rows(stmt) > 0)
         {
             printf("\nEmployee Updated Successfully!\n");
-            writeLog("Employee Details Updated Successfully!");
+            sprintf(message, "Employee Updated Successfully By User %s", currentUser);
+            writeLog(message);
         }
         else
         {

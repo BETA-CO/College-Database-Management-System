@@ -6,6 +6,7 @@
 
 MYSQL *conn = NULL;
 FILE *logFile = NULL;
+char currentUser[51] = "";
 
 // Clear remaining input from buffer
 void clearInput()
@@ -418,6 +419,7 @@ int registration()
     {
         printf("\nRegistration Successful!\n");
 
+        strcpy(currentUser, username);
         writeLog("New User Registered Successfully!");
 
         return 1;
@@ -481,6 +483,8 @@ int login()
     {
         printf("\nLogin Successful!\n");
         printf("Welcome, %s!\n", username);
+
+        strcpy(currentUser, username);
 
         char message[150];
 
